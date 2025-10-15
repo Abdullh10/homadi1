@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الكيمياء - التفاعلات والمعادلات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .screen {
+            padding: 30px;
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            color: #2575fc;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #6a11cb;
+        }
+        
+        .info-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #6a11cb;
+            outline: none;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #8e9eab, #eef2f3);
+            color: #333;
+        }
+        
+        .timer {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+            color: #2c3e50;
+        }
+        
+        .timer.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+        
+        .timer.danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        
+        .question-container {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-right: 5px solid #6a11cb;
+        }
+        
+        .question-number {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #6a11cb;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background-color: #f1f3f4;
+            border-color: #6a11cb;
+        }
+        
+        .option.selected {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .results-container {
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #6a11cb;
+            margin: 20px 0;
+        }
+        
+        .results-details {
+            text-align: right;
+            margin: 25px 0;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .result-item {
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .correct-answer {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .incorrect-answer {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .unanswered {
+            color: #6c757d;
+            font-weight: bold;
+        }
+        
+        .performance-message {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #e3f2fd;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            .screen {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .option {
+                padding: 12px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة البداية -->
+        <div id="start-screen" class="screen active">
+            <h1>اختبار الكيمياء التفاعلي</h1>
+            <h2>باب التفاعلات والمعادلات</h2>
+            
+            <form id="student-info" class="info-form">
+                <div class="form-group">
+                    <label for="student-name">اسم الطالب:</label>
+                    <input type="text" id="student-name" required placeholder="أدخل اسمك الكامل">
+                </div>
+                
+                <div class="form-group">
+                    <label for="student-class">الشعبة:</label>
+                    <select id="student-class" required>
+                        <option value="">اختر الشعبة</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn">بدء الاختبار</button>
+            </form>
+            
+            <div style="margin-top: 30px; text-align: center; color: #6c757d;">
+                <p>يحتوي هذا الاختبار على 50 سؤالًا في باب التفاعلات والمعادلات</p>
+                <p>مدة الاختبار: 60 دقيقة</p>
+            </div>
+        </div>
+        
+        <!-- شاشة الأسئلة -->
+        <div id="quiz-screen" class="screen">
+            <div class="timer" id="timer">60:00</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-number" id="question-number">سؤال 1 من 50</div>
+                <div class="question-text" id="question-text"></div>
+                
+                <div class="options-container" id="options-container">
+                    <!-- سيتم تعبئة الخيارات ديناميكيًا -->
+                </div>
+                
+                <div class="feedback" id="feedback">
+                    <!-- سيتم تعبئة التغذية الراجعة ديناميكيًا -->
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prev-btn">السابق</button>
+                <button class="btn" id="next-btn">التالي</button>
+            </div>
+        </div>
+        
+        <!-- شاشة النتائج -->
+        <div id="results-screen" class="screen">
+            <h1>نتيجة الاختبار</h1>
+            
+            <div class="results-container">
+                <div id="student-details"></div>
+                
+                <div class="score" id="final-score">0%</div>
+                
+                <div class="performance-message" id="performance-message"></div>
+                
+                <div class="results-details" id="results-details">
+                    <!-- سيتم تعبئة التفاصيل ديناميكيًا -->
+                </div>
+                
+                <button class="btn" id="restart-btn">إعادة الاختبار</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الأسئلة
+        const questions = [
+            {
+                question: "العملية التي يعاد فيها ترتيب الذرات لتكوين مواد جديدة هي:",
+                options: ["التفاعل الكيميائي", "التفاعل النووي", "التغير الفيزيائي"],
+                correctAnswer: 0
+            },
+            {
+                question: "المعادلة التي تشمل الجسيمات المشاركة في التفاعل تسمى:",
+                options: ["المعادلة الموزونة", "المعادلة الكاملة", "المعادلة النهائية"],
+                correctAnswer: 0
+            },
+            {
+                question: "أقصى عدد من الإلكترونات في مستوى الطاقة الرابع هو:",
+                options: ["8", "18", "32"],
+                correctAnswer: 2
+            },
+            {
+                question: "المركب الأيوني NaCl يتفكك إلى:",
+                options: ["Na+ و Cl-", "Na- و Cl-", "Na- و Cl+"],
+                correctAnswer: 0
+            },
+            {
+                question: "يسمى الأيون OH- باسم:",
+                options: ["كبريتات", "كربونيل", "هيدروكسيد"],
+                correctAnswer: 2
+            },
+            {
+                question: "التفاعل الذي تكون نواتجه مادة واحدة يصنف بأنه:",
+                options: ["احتراق", "إحلال", "تكوين"],
+                correctAnswer: 2
+            },
+            {
+                question: "نوع التفاعل في المعادلة NaOH(aq) + HCl(aq) → NaCl(s) + H₂O(l):",
+                options: ["إحلال بسيط", "إحلال مزدوج", "تكوين"],
+                correctAnswer: 1
+            },
+            {
+                question: "إذا كان التوزيع الإلكتروني ينتهي بـ 3d⁷ فإن العدد الذري هو:",
+                options: ["26", "24", "28"],
+                correctAnswer: 0
+            },
+            {
+                question: "الرمز المستخدم للفصل بين المواد في المعادلة الكيميائية هو:",
+                options: ["+", "(aq)", "→"],
+                correctAnswer: 0
+            },
+            {
+                question: "تفاعل مادة مع الأكسجين ينتج عنه طاقة في صورة ضوء أو حرارة هو:",
+                options: ["تفاعل احتراق", "تفاعل تكوين", "تفاعل تفكك"],
+                correctAnswer: 0
+            },
+            {
+                question: "الصيغة الكيميائية لهيدروكسيد الألمنيوم هي:",
+                options: ["AlOH₃", "Al(OH)₃", "Al₃OH"],
+                correctAnswer: 1
+            },
+            {
+                question: "عدد المستويات الثانوية في المستوى الرئيسي الثالث هو:",
+                options: ["2", "3", "4"],
+                correctAnswer: 1
+            },
+            {
+                question: "التوزيع الإلكتروني الصحيح للصوديوم (Na₁₁) هو:",
+                options: ["1s² 2s² 2p⁶ 3s¹", "1s² 2s² 3p⁶ 3s¹", "1s² 2s² 2p⁵ 3s²"],
+                correctAnswer: 0
+            },
+            {
+                question: "يحتوي مستوى الطاقة الخامس على المستويات الثانوية:",
+                options: ["s, p", "s, p, d", "s, p, d, f"],
+                correctAnswer: 2
+            },
+            {
+                question: "أي مما يلي ليس من أدلة حدوث تفاعل كيميائي؟",
+                options: ["تغير الشكل", "تغير اللون", "تصاعد الغاز"],
+                correctAnswer: 0
+            },
+            {
+                question: "في التفاعل 2N₂ + 3H₂ → 2NH₃، معامل الهيدروجين هو:",
+                options: ["2", "3", "4"],
+                correctAnswer: 1
+            },
+            {
+                question: "عدد التأكسد لعنصر الأكسجين هو:",
+                options: ["+1", "+2", "-2"],
+                correctAnswer: 2
+            },
+            {
+                question: "التوزيع الإلكتروني الصحيح للبورون (B₅) هو:",
+                options: ["1s² 2s² 2p¹", "1s² 2s¹ 2p²", "1s² 2s² 2p²"],
+                correctAnswer: 0
+            },
+            {
+                question: "الصيغة الكيميائية للمركب الناتج عن اتحاد Mg²⁺ مع NO₃⁻ هي:",
+                options: ["Mg(NO₃)₂", "Mg₂NO₃", "Mg(NO₂)₂"],
+                correctAnswer: 0
+            },
+            {
+                question: "التفاعل بين الكلور والهيدروجين لتكوين كلوريد الهيدروجين يمكن تمثيله بـ:",
+                options: ["H₂ + Cl₂ → 2HCl", "H + Cl → HCl₂", "2H + Cl → H₂Cl"],
+                correctAnswer: 0
+            },
+            {
+                question: "عندما ينتقل الإلكترون من مستوى طاقة أعلى إلى أقل، فإنه:",
+                options: ["يمتص طاقة", "يفقد طاقة", "لا يحدث شيء"],
+                correctAnswer: 1
+            },
+            {
+                question: "عند انتقال الإلكترون إلى مستوى أعلى:",
+                options: ["يمتص طاقة", "يفقد طاقة", "يبقى ثابتًا"],
+                correctAnswer: 0
+            },
+            {
+                question: "كم عدد الإلكترونات في المدار p؟",
+                options: ["2", "6", "10"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما العلاقة بين عدد الذرات في طرفي المعادلة الكيميائية الموزونة؟",
+                options: ["متساوية", "أقل في النواتج", "أكبر في المتفاعلات"],
+                correctAnswer: 0
+            },
+            {
+                question: "أي من المؤشرات التالية يدل على حدوث تفاعل كيميائي؟",
+                options: ["انبعاث غاز", "تبخر الماء", "تغير الشكل فقط"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما نوع التفاعل في المعادلة Zn + HCl → ZnCl₂ + H₂؟",
+                options: ["إحلال بسيط", "تحليل", "اتحاد"],
+                correctAnswer: 0
+            },
+            {
+                question: "كم عدد الإلكترونات في المستوى الثالث؟",
+                options: ["8", "18", "32"],
+                correctAnswer: 1
+            },
+            {
+                question: "أيٌّ من التالي تفاعل طارد للطاقة؟",
+                options: ["احتراق الفحم", "تحليل الماء", "ذوبان الجليد"],
+                correctAnswer: 0
+            },
+            {
+                question: "أيٌّ من التالي تفاعل ماص للطاقة؟",
+                options: ["تحليل الماء بالكهرباء", "احتراق الغاز", "تفاعل الحديد مع الكبريت"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما المقصود بالتفاعل الكيميائي؟",
+                options: ["إعادة ترتيب الذرات لتكوين مواد جديدة", "تغيير الحالة الفيزيائية فقط", "انقسام المادة"],
+                correctAnswer: 0
+            },
+            {
+                question: "كيف تفسَّر قاعدة حفظ الكتلة؟",
+                options: ["كتلة المواد الناتجة تساوي كتلة المواد المتفاعلة", "الكتلة تتغير دائمًا", "الكتلة تزداد بعد التفاعل"],
+                correctAnswer: 0
+            },
+            {
+                question: "الرمز الكيميائي للصوديوم هو:",
+                options: ["So", "Na", "S"],
+                correctAnswer: 1
+            },
+            {
+                question: "التفاعل الذي يتم فيه اتحاد عنصرين لتكوين مركب واحد يسمى:",
+                options: ["تفاعل تكوين", "تحليل", "إحلال"],
+                correctAnswer: 0
+            },
+            {
+                question: "عدد الإلكترونات في المدار d هو:",
+                options: ["10", "6", "14"],
+                correctAnswer: 0
+            },
+            {
+                question: "عند فقد الذرة إلكترونًا واحدًا تصبح:",
+                options: ["سالبية", "موجبة", "متعادلة"],
+                correctAnswer: 1
+            },
+            {
+                question: "عند اكتساب الذرة إلكترونًا تصبح:",
+                options: ["سالبية", "موجبة", "متعادلة"],
+                correctAnswer: 0
+            },
+            {
+                question: "الرمز '+' في المعادلة الكيميائية يعني:",
+                options: ["يتفاعل مع", "ينتج", "يحتوي على"],
+                correctAnswer: 0
+            },
+            {
+                question: "الرمز '→' في المعادلة الكيميائية يعني:",
+                options: ["اتجاه التفاعل", "يحتوي على", "يختزل"],
+                correctAnswer: 0
+            },
+            {
+                question: "التفاعل 2H₂O → 2H₂ + O₂ يسمى:",
+                options: ["تحليل", "اتحاد", "إحلال"],
+                correctAnswer: 0
+            },
+            {
+                question: "عدد الإلكترونات في المدار f هو:",
+                options: ["14", "10", "6"],
+                correctAnswer: 0
+            },
+            {
+                question: "في توزيع الإلكترونات للأكسجين (العدد الذري 8):",
+                options: ["2,6", "2,8", "6,2"],
+                correctAnswer: 0
+            },
+            {
+                question: "عند تفاعل الصوديوم مع الكلور ينتج:",
+                options: ["NaCl", "Na₂Cl₂", "ClNa₂"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما نوع التفاعل في المعادلة 2H₂ + O₂ → 2H₂O؟",
+                options: ["اتحاد", "تحليل", "إحلال مزدوج"],
+                correctAnswer: 0
+            },
+            {
+                question: "عدد الذرات في المعادلة الموزونة H₂ + Cl₂ → 2HCl:",
+                options: ["متساوٍ في الطرفين", "أكثر في النواتج", "أكثر في المتفاعلات"],
+                correctAnswer: 0
+            },
+            {
+                question: "الإلكترونات تملأ مستويات الطاقة من:",
+                options: ["الأدنى إلى الأعلى", "الأعلى إلى الأدنى", "عشوائيًا"],
+                correctAnswer: 0
+            },
+            {
+                question: "في المعادلة Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag، العنصر الذي أُحِلَّ محلَّه عنصر آخر هو:",
+                options: ["الفضة", "النحاس", "النترات"],
+                correctAnswer: 0
+            },
+            {
+                question: "التفاعل AgNO₃ + NaCl → AgCl + NaNO₃ هو تفاعل:",
+                options: ["إحلال مزدوج", "تحليل", "اتحاد"],
+                correctAnswer: 0
+            },
+            {
+                question: "عند تسخين كربونات الكالسيوم ينتج:",
+                options: ["CaO + CO₂", "Ca + O₂", "CaCO₃"],
+                correctAnswer: 0
+            },
+            {
+                question: "في التفاعل Fe + Cl₂ → FeCl₃، عدد ذرات الكلور في النواتج:",
+                options: ["6", "3", "2"],
+                correctAnswer: 0
+            },
+            {
+                question: "كم عدد الإلكترونات في المستوى الثاني؟",
+                options: ["8", "2", "18"],
+                correctAnswer: 0
+            }
+        ];
+
+        // المتغيرات العامة
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timer;
+        let timeLeft = 60 * 60; // 60 دقيقة بالثواني (ساعة واحدة)
+        let audioContext;
+        let oscillator;
+
+        // العناصر
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const studentInfoForm = document.getElementById('student-info');
+        const timerElement = document.getElementById('timer');
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finalScore = document.getElementById('final-score');
+        const performanceMessage = document.getElementById('performance-message');
+        const resultsDetails = document.getElementById('results-details');
+        const studentDetails = document.getElementById('student-details');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // تهيئة الصوت
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log("Web Audio API غير مدعومة في هذا المتصفح");
+            }
+        }
+
+        // تشغيل صوت النجاح
+        function playSuccessSound() {
+            if (!audioContext) return;
+            
+            oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+            oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+            oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // بدء المؤقت
+        function startTimer() {
+            updateTimerDisplay();
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        // تحديث عرض المؤقت
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // تغيير لون المؤقت حسب الوقت المتبقي
+            if (timeLeft <= 300) { // 5 دقائق
+                timerElement.classList.add('danger');
+            } else if (timeLeft <= 600) { // 10 دقائق
+                timerElement.classList.add('warning');
+            }
+        }
+
+        // عرض السؤال الحالي
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            
+            // تحديث رقم السؤال
+            questionNumber.textContent = `سؤال ${currentQuestion + 1} من ${questions.length}`;
+            
+            // تحديث نص السؤال
+            questionText.textContent = question.question;
+            
+            // تحديث شريط التقدم
+            progressBar.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            
+            // مسح الخيارات السابقة
+            optionsContainer.innerHTML = '';
+            
+            // إضافة الخيارات الجديدة
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                
+                // تحديد إذا كان هذا الخيار هو الإجابة المختارة
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // تحديث حالة الأزرار
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'إنهاء' : 'التالي';
+            
+            // إخفاء التغذية الراجعة
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+        }
+
+        // اختيار خيار
+        function selectOption(optionIndex) {
+            // حفظ الإجابة
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // تحديث المظهر البصري
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                option.classList.remove('selected');
+                if (index === optionIndex) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // التحقق من الإجابة
+            const isCorrect = optionIndex === questions[currentQuestion].correctAnswer;
+            
+            // عرض التغذية الراجعة
+            if (isCorrect) {
+                feedback.className = 'feedback correct';
+                feedback.textContent = 'إجابة صحيحة! أحسنت!';
+                playSuccessSound();
+            } else {
+                feedback.className = 'feedback incorrect';
+                const correctAnswer = questions[currentQuestion].options[questions[currentQuestion].correctAnswer];
+                feedback.textContent = `إجابة خاطئة. الإجابة الصحيحة هي: ${correctAnswer}`;
+            }
+        }
+
+        // الانتقال إلى السؤال التالي
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // الانتقال إلى السؤال السابق
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+        }
+
+        // إنهاء الاختبار وعرض النتائج
+        function finishQuiz() {
+            clearInterval(timer);
+            
+            // حساب النتيجة
+            const correctAnswers = userAnswers.reduce((count, answer, index) => {
+                return count + (answer === questions[index].correctAnswer ? 1 : 0);
+            }, 0);
+            
+            const score = Math.round((correctAnswers / questions.length) * 100);
+            
+            // عرض النتائج
+            showResults(score, correctAnswers);
+        }
+
+        // عرض النتائج
+        function showResults(score, correctAnswers) {
+            // إخفاء شاشة الأسئلة وإظهار شاشة النتائج
+            quizScreen.classList.remove('active');
+            resultsScreen.classList.add('active');
+            
+            // عرض تفاصيل الطالب
+            const studentName = document.getElementById('student-name').value;
+            const studentClass = document.getElementById('student-class').value;
+            studentDetails.innerHTML = `
+                <h2>${studentName}</h2>
+                <p>الشعبة: ${studentClass}</p>
+            `;
+            
+            // عرض النتيجة النهائية
+            finalScore.textContent = `${score}%`;
+            
+            // عرض رسالة الأداء
+            let message = '';
+            if (score >= 90) {
+                message = 'ممتاز! أداء رائع، لديك فهم ممتاز للمادة.';
+            } else if (score >= 80) {
+                message = 'جيد جداً! أداء قوي، لكن يمكنك تحسين بعض النقاط.';
+            } else if (score >= 70) {
+                message = 'جيد! لديك فهم جيد للمادة، لكن تحتاج للمزيد من المراجعة.';
+            } else if (score >= 60) {
+                message = 'مقبول! تحتاج للمزيد من الدراسة والتركيز على النقاط الضعيفة.';
+            } else {
+                message = 'ضعيف! أنت بحاجة إلى مراجعة شاملة للمادة.';
+            }
+            performanceMessage.textContent = message;
+            
+            // عرض تفاصيل النتائج
+            let detailsHTML = '<h3>تفاصيل الإجابات:</h3>';
+            userAnswers.forEach((answer, index) => {
+                const question = questions[index];
+                const isCorrect = answer === question.correctAnswer;
+                const isAnswered = answer !== null;
+                
+                detailsHTML += `
+                    <div class="result-item">
+                        <span>سؤال ${index + 1}: ${question.question}</span>
+                        <span class="${isAnswered ? (isCorrect ? 'correct-answer' : 'incorrect-answer') : 'unanswered'}">
+                            ${isAnswered ? (isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة') : 'لم يتم الإجابة'}
+                        </span>
+                    </div>
+                `;
+            });
+            
+            detailsHTML += `
+                <div class="result-item" style="margin-top: 20px; font-weight: bold; border-top: 2px solid #6a11cb; padding-top: 15px;">
+                    <span>الإجابات الصحيحة:</span>
+                    <span class="correct-answer">${correctAnswers} من ${questions.length}</span>
+                </div>
+            `;
+            
+            resultsDetails.innerHTML = detailsHTML;
+        }
+
+        // إعادة تعيين الاختبار
+        function resetQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            timeLeft = 60 * 60; // إعادة تعيين الوقت إلى 60 دقيقة
+            
+            // إعادة تعيين المؤقت
+            timerElement.className = 'timer';
+            
+            // إعادة تعيين النماذج
+            studentInfoForm.reset();
+            
+            // العودة إلى شاشة البداية
+            resultsScreen.classList.remove('active');
+            startScreen.classList.add('active');
+        }
+
+        // إعداد معالجات الأحداث
+        studentInfoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            startScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            initAudio();
+            startTimer();
+            displayQuestion();
+        });
+
+        nextBtn.addEventListener('click', nextQuestion);
+        prevBtn.addEventListener('click', prevQuestion);
+        restartBtn.addEventListener('click', resetQuiz);
+
+        // تهيئة أولية
+        displayQuestion();
+    </script>
+</body>
+</html>
